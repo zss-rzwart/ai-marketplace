@@ -11,6 +11,12 @@
       "source": "./plugins/example-plugin",
       "description": "Example plugin bundling a skill and an agent; copy as a template",
       "version": "0.1.0"
+    },
+    {
+      "name": "AngularAppWithDotNetBackend",
+      "source": "./plugins/AngularAppWithDotNetBackend",
+      "description": "Angular application review guidance for maintainable component architecture, current Angular standards, accessibility, performance, and .NET API integration",
+      "version": "0.1.0"
     }
   ]
 }
