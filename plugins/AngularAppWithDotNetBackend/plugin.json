@@ -1,0 +1,8 @@
+{
+  "name": "AngularAppWithDotNetBackend",
+  "description": "Angular application review guidance for maintainable component architecture, current Angular standards, accessibility, performance, and .NET API integration",
+  "version": "0.1.0",
+  "author": { "name": "zss-rzwart" },
+  "skills": "skills/",
+  "agents": "agents/"
+}
