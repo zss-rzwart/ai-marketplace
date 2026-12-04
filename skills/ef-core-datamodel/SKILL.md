@@ -45,6 +45,17 @@ Inspect the entity/model project, `DbContext`, per-entity configurations, migrat
 - Use one separate configuration unit per entity. The standard form is one `EntityNameConfiguration : IEntityTypeConfiguration<EntityName>` class with its own `Configure(EntityTypeBuilder<EntityName> builder)` scope. If the repository uses a separate configuration builder or field per entity, preserve that terminology and one-to-one mapping. Do not combine unrelated entities in one configuration class or put all mapping in a giant `DbContext.OnModelCreating` block.
 - Apply the per-entity configurations consistently, such as with `ApplyConfigurationsFromAssembly` or the repository's established explicit registration pattern, and verify that every entity is included exactly once.
 
+## Entity shape and inheritance decisions
+
+- Keep distinct domain entities separate by default. Do not collapse similar-but-different entities into one table merely to reuse columns or code.
+- Decide the shape from domain meaning and invariants first, then verify query patterns, null or sparse columns, lifecycle, constraints, operational ownership, and migration complexity. Do not choose an inheritance strategy only because it is the most DRY model.
+- Shared base classes and table-per-concrete-type (TPC) are appropriate when entities share common properties or behavior but also have meaningful subtype-specific data, rules, or lifecycle. Keep separate concrete tables and separate per-entity configurations, and inspect the generated schema and migrations.
+- A pragmatic hybrid is valid when variants truly share the same persisted shape: use one main entity with a required discriminator/type field and shared constraints, rather than duplicating tables. Keep variant-specific validation and behavior explicit, and do not allow the discriminator to become a collection of unrelated sparse columns.
+- Use separate entities and tables for materially different or complex variants, especially when they have different required fields, relationships, constraints, lifecycle, permissions, or high-value query paths. Composition through related tables may be clearer than inheritance.
+- Avoid a rigid all-separated or all-single-table rule. Compare the alternatives against domain semantics, invariants, query and reporting patterns, nullability/sparsity, lifecycle and ownership, database constraints, rollout compatibility, migration cost, and long-term maintenance.
+- Example: `PaymentAccount`, `SavingsAccount`, and `InvestmentAccount` can share a base contract and use TPC when savings and investment accounts have meaningful subtype-specific rules and fields. If all account variants have the same persisted shape and behavior, one `PaymentAccount` table with an `AccountType` discriminator can be simpler.
+- Example: model `Cost` variants such as labor, material, and subscription as separate entities/tables when their fields, invariants, lifecycle, or queries differ materially. Use one `Cost` entity with a discriminator only when those variants genuinely share the same shape and constraints.
+
 ## Project and migration boundaries
 
 Keep the `DbContext`, entity models, per-entity configurations, and migrations together in one data project. Create a separate migration-runner console project that references that data project and applies migrations to the configured database. The application host may consume the data project, but it should not be the only place that knows how to discover or apply migrations.
@@ -119,6 +130,7 @@ Check for focused tests that:
 Before declaring the datamodel change complete, verify:
 
 - The key, relationship, per-entity configuration, data-project, and migration-runner requirements above are implemented and represented in the generated model.
+- Entity boundaries and inheritance choices are justified by domain meaning, invariants, query patterns, sparsity, lifecycle, constraints, and migration complexity; no similar-but-different entities were merged only for reuse.
 - The migration runner builds as a separate deployable console project, reads safe configured settings, applies pending migrations idempotently for the chosen strategy, and returns a failure exit code when it cannot connect or migrate.
 - Generated migrations and SQL were inspected for data loss, lock duration, provider compatibility, and rollout safety.
 - The model, migrations, runner, queries, concurrency behavior, and configuration are covered by appropriate relational integration tests.
