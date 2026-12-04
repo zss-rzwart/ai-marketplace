@@ -15,7 +15,7 @@
     {
       "name": "AngularAppWithDotNetBackend",
       "source": "./plugins/AngularAppWithDotNetBackend",
-      "description": "Angular and .NET application guidance for current Angular standards, maintainable UI architecture, EF Core datamodels, safe migrations, accessibility, performance, and API integration",
+      "description": "Angular and .NET application guidance for current Angular standards, maintainable UI architecture, EF Core datamodels, ASP.NET Core Minimal APIs, safe migrations, accessibility, performance, and API integration",
       "version": "0.1.0"
     }
   ]
